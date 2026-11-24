@@ -23,9 +23,10 @@ interface GeetestValidateResult {
 interface GeetestInstance {
   onReady(callback: () => void): GeetestInstance;
   onSuccess(callback: () => void): GeetestInstance;
-  onError(callback: () => void): GeetestInstance;
+  onError(callback: (err?: unknown) => void): GeetestInstance;
   onClose(callback: () => void): GeetestInstance;
   getValidate(): GeetestValidateResult | false;
+  showCaptcha(): void;
   reset(): void;
   destroy(): void;
   appendTo(selector: string): void;
@@ -164,6 +165,14 @@ export default function HomePage() {
         throw new Error("CAPTCHA ID not configured on server (GEETEST_ID env var missing)");
       }
 
+      // If an instance already exists, reuse it and show the challenge
+      if (captchaRef.current) {
+        console.log("[CAPTCHA] Reusing existing captcha instance");
+        captchaRef.current.reset();
+        captchaRef.current.showCaptcha();
+        return;
+      }
+
       console.log("[CAPTCHA] Ensuring script loaded...");
       await loadGeetestScript();
 
@@ -182,18 +191,12 @@ export default function HomePage() {
         },
         (captcha) => {
           console.log("[CAPTCHA] Callback invoked, captcha object received");
-          captchaRef.current?.destroy();
           captchaRef.current = captcha;
-
-          const container = document.getElementById("geetest-container");
-          if (container) {
-            console.log("[CAPTCHA] Rendering to container");
-            captcha.appendTo("#geetest-container");
-          }
 
           captcha
             .onReady(() => {
-              console.log("[CAPTCHA] onReady fired");
+              console.log("[CAPTCHA] onReady fired, showing captcha");
+              captcha.showCaptcha();
             })
             .onSuccess(() => {
               console.log("[CAPTCHA] onSuccess fired");
@@ -209,15 +212,15 @@ export default function HomePage() {
               console.log("[CAPTCHA] Proof valid, creating session");
               void createSession(proof);
             })
-            .onError(() => {
-              console.log("[CAPTCHA] onError fired");
+            .onError((err) => {
+              console.error("[CAPTCHA] onError fired:", err);
               setError("CAPTCHA error. Please check network and try again.");
               captcha.reset();
               setLoading(false);
             })
             .onClose(() => {
               console.log("[CAPTCHA] onClose fired");
-              if (loading && !captchaRef.current) setLoading(false);
+              setLoading(false);
             });
         }
       );
@@ -246,7 +249,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen flex flex-col items-center justify-start sm:justify-center p-6 pt-24 pb-12">
       <nav className="fixed top-0 left-0 right-0 flex items-center justify-center gap-6 sm:gap-10 py-6 text-[10px] sm:text-xs tracking-[0.25em] text-ink-dim uppercase z-20">
         <span className="hover:text-ink-text transition-colors cursor-default">System</span>
         <span className="text-ink-line">·</span>

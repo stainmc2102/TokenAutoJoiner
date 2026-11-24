@@ -113,13 +113,14 @@ export async function validateToken(token: string): Promise<TokenValidationResul
 
     const slots: BoostSlot[] = await slotsRes.json();
     
-    // Filter available slots: not currently used and no cooldown
-    const availableSlots = slots.filter(
-      (slot) =>
-        !slot.premium_guild_subscription ||
-        slot.premium_guild_subscription.ended === true ||
-        slot.cooldown_ends_at === null
-    );
+    // Filter available slots: not currently used and no active cooldown
+    const availableSlots = slots.filter((slot) => {
+      const notInUse =
+        !slot.premium_guild_subscription || slot.premium_guild_subscription.ended === true;
+      const notOnCooldown =
+        !slot.cooldown_ends_at || new Date(slot.cooldown_ends_at).getTime() <= Date.now();
+      return notInUse && notOnCooldown;
+    });
 
     return {
       token,

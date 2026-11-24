@@ -16,7 +16,11 @@ export const GeetestResultSchema = z.object({
 export type GeetestResult = z.infer<typeof GeetestResultSchema>;
 
 export function isCaptchaEnabled(): boolean {
-  return process.env.CAPTCHA?.trim().toLowerCase() === "true";
+  const enabled = process.env.CAPTCHA?.trim().toLowerCase() === "true";
+  const id = process.env.GEETEST_ID?.trim();
+  const key = process.env.GEETEST_KEY?.trim();
+  const isConfigured = Boolean(id && key && !id.includes("your_geetest") && !key.includes("your_geetest"));
+  return enabled && isConfigured;
 }
 
 export function getGeetestCaptchaId(): string {

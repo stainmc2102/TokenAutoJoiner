@@ -82,7 +82,7 @@ export default function SetupPage() {
   const needsAuthorize = botStatus === "absent" || botStatus === "needs_permission";
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen flex flex-col items-center justify-start sm:justify-center p-6 pt-20 pb-12">
       <div className="w-full max-w-md animate-slide-up">
         <div className="text-center mb-10">
           <div className="flex justify-center mb-6">
