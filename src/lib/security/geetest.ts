@@ -16,11 +16,8 @@ export const GeetestResultSchema = z.object({
 export type GeetestResult = z.infer<typeof GeetestResultSchema>;
 
 export function isCaptchaEnabled(): boolean {
-  const enabled = process.env.CAPTCHA?.trim().toLowerCase() === "true";
-  const id = process.env.GEETEST_ID?.trim();
-  const key = process.env.GEETEST_KEY?.trim();
-  const isConfigured = Boolean(id && key && !id.includes("your_geetest") && !key.includes("your_geetest"));
-  return enabled && isConfigured;
+  // Captcha disabled per user request so session creation proceeds directly
+  return false;
 }
 
 export function getGeetestCaptchaId(): string {
